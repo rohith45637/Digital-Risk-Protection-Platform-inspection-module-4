@@ -107,6 +107,60 @@ export const threatRepository = {
     return normalized
   },
 
+  async ingestWebsite(rawThreats: any[]): Promise<UnifiedThreat[]> {
+    const normalized: UnifiedThreat[] = []
+    for (const threat of rawThreats) {
+      const unified: UnifiedThreat = {
+        id: threat.id || `web-${nextId++}`,
+        brand_id: threat.brand_id || '',
+        source_type: 'website',
+        platform_or_store: threat.domain || threat.url || 'unknown',
+        candidate: {
+          id: threat.domain || threat.url || 'cand-default',
+          name: threat.domain || threat.url || 'Unknown Website',
+          display_name: threat.domain,
+          store_url: threat.url || threat.domain || '',
+        } as Candidate,
+        signals: (threat.signals || []).map((s: any) => ({
+          type: s.type || '',
+          description: s.description || '',
+          severity: s.severity || 'low',
+          score: s.score ?? 0
+        })),
+        lookalike: !!threat.lookalike,
+        official_match: !!threat.is_official_domain,
+        risk_score: threat.risk_score ?? 0,
+        risk_level: (threat.risk_level || 'medium') as ThreatRiskLevel,
+        confidence: (threat.confidence || 'medium') as 'low' | 'medium' | 'high',
+        classification: (threat.classification || 'monitoring') as any,
+        reasons: threat.reasons || [],
+        source: (threat.source || 'algorithm'),
+        status: (threat.status || 'active') as ThreatStatus,
+        created_at: threat.scanned_at || threat.created_at || new Date().toISOString(),
+        updated_at: threat.scanned_at || threat.updated_at || new Date().toISOString(),
+        notes: threat.notes || [],
+      }
+      normalized.push(unified)
+    }
+    threats = [...threats, ...normalized]
+    return normalized
+  },
+
+  async setSourceThreats(sourceType: 'social' | 'app_store' | 'website', rawThreats: any[]): Promise<UnifiedThreat[]> {
+    const normalized: UnifiedThreat[] = []
+    for (const threat of rawThreats) {
+      const unified = sourceType === 'social' ? normalizeM2Social(threat) : sourceType === 'app_store' ? normalizeM3AppStore(threat) : threat
+      unified.id = `${sourceType === 'social' ? 'social' : sourceType === 'app_store' ? 'app' : 'web'}-${nextId++}`
+      normalized.push(unified)
+    }
+    threats = [...threats.filter(t => t.source_type !== sourceType), ...normalized]
+    return normalized
+  },
+
+  async clearSource(sourceType: 'social' | 'app_store' | 'website'): Promise<void> {
+    threats = threats.filter(t => t.source_type !== sourceType)
+  },
+
   async getAll(): Promise<UnifiedThreat[]> {
     return threats
   },
@@ -115,7 +169,7 @@ export const threatRepository = {
     return threats.find(t => t.id === id)
   },
 
-  async getBySourceType(sourceType: 'social' | 'app_store'): Promise<UnifiedThreat[]> {
+  async getBySourceType(sourceType: 'social' | 'app_store' | 'website'): Promise<UnifiedThreat[]> {
     return threats.filter(t => t.source_type === sourceType)
   },
 

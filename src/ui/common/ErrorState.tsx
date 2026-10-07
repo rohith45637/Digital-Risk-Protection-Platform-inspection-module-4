@@ -1,23 +1,35 @@
 import React from 'react'
+import { IconAlert, IconRefresh } from '../icons'
 
-export const ErrorState = ({ message = 'Something went wrong', onRetry }: { message?: string; onRetry?: () => void }) => {
+interface ErrorStateProps {
+  title?: string
+  message?: string
+  onRetry?: () => void
+}
+
+export const ErrorState = ({
+  title = 'Something went wrong',
+  message = 'This section is temporarily unavailable. Please try again.',
+  onRetry,
+}: ErrorStateProps) => {
   return (
-    <div className="flex flex-col items-center justify-center py-12">
-      <div className="w-12 h-12 rounded-full bg-red-900/20 border border-red-800 flex items-center justify-center mb-4">
-        <svg className="w-6 h-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
+    <div className="card-surface p-10 text-center animate-rise" role="alert">
+      <div className="w-14 h-14 mx-auto rounded-2xl bg-red-500/10 border border-red-500/25 flex items-center justify-center mb-5">
+        <IconAlert className="w-7 h-7 text-red-300" />
       </div>
-      <h3 className="text-sm font-medium text-white">Error</h3>
-      <p className="text-sm text-slate-400 mt-1">{message}</p>
+      <h3 className="text-base font-semibold text-mist-100">{title}</h3>
+      <p className="text-sm text-mist-400 mt-2 max-w-md mx-auto leading-relaxed">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-4 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-md border border-slate-700 transition-colors"
+          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pulse-500/15 hover:bg-pulse-500/25 text-sm font-semibold text-pulse-300 border border-pulse-500/30 transition-all focus-ring"
         >
+          <IconRefresh className="w-4 h-4" />
           Retry
         </button>
       )}
     </div>
   )
 }
+
+export default ErrorState

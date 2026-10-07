@@ -14,7 +14,8 @@
     "jsx": "react-jsx",
     "paths": {
       "/*": ["./*"]
-    }
+    },
+    "types": ["vite/client"]
   },
   "include": ["src"]
 }

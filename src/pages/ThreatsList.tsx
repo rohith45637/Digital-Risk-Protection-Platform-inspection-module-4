@@ -3,11 +3,12 @@ import MainLayout from '../ui/layout/MainLayout'
 import ThreatFilters from '../ui/filters/ThreatFilters'
 import ThreatTable from '../ui/dashboard/ThreatTable'
 import ThreatDetails from '../ui/dashboard/ThreatDetails'
-import { useThreats, FilterState } from '../hooks/useThreats'
+import { useThreatData } from '../ui/layout/ThreatProvider'
+import { FilterState } from '../ui/filters/ThreatFilters'
 import { UnifiedThreat, ThreatStatus } from '../models/unified-threat'
 
 const ThreatsList = () => {
-  const { threats, loading, error, updateStatus } = useThreats()
+  const { threats, loading, error, updateStatus } = useThreatData()
   const [selectedThreat, setSelectedThreat] = useState<UnifiedThreat | null>(null)
   const [filters, setFilters] = useState<FilterState>({})
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
@@ -33,7 +34,7 @@ const ThreatsList = () => {
           t.brand_id.toLowerCase().includes(query) ||
           t.classification.toLowerCase().includes(query) ||
           t.reasons.some(r => r.toLowerCase().includes(query)) ||
-          t.platform_or_store.toLowerCase().includes(query)
+          t.platform_or_store.toLowerCase().includes(query),
       )
     }
 
@@ -52,10 +53,10 @@ const ThreatsList = () => {
   }
 
   return (
-    <MainLayout title="Threats" subtitle="Unified Threat Management">
+    <MainLayout>
       <div className="space-y-6">
         {statusMessage && (
-          <div className="bg-green-900/20 border border-green-800 rounded-lg p-3 text-sm text-green-400">
+          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 text-sm text-emerald-300 animate-rise">
             {statusMessage}
           </div>
         )}
@@ -72,6 +73,8 @@ const ThreatsList = () => {
           error={error}
           onSelectThreat={setSelectedThreat}
           onStatusChange={handleStatusChange}
+          emptyTitle="No threats match your filters"
+          emptyDescription="No detected threats match the current filters. Try broadening your search or clearing filters."
         />
 
         {selectedThreat && (

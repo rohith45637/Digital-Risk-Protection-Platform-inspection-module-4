@@ -5,7 +5,7 @@ export type ThreatClassification =
   | "brand_infringement" | "privacy_violation" | "scam" | "monitoring"
 export type ThreatStatus = "active" | "under_review" | "resolved" | "dismissed"
 export type ThreatSource = "algorithm" | "user_report" | "partner"
-export type ThreatSourceType = "social" | "app_store"
+export type ThreatSourceType = "social" | "app_store" | "website"
 
 export interface Signal {
   type: string

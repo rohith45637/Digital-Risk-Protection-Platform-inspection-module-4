@@ -1,6 +1,6 @@
 import { UnifiedThreat, ThreatRiskLevel, ThreatClassification, Signal, Candidate, ThreatSource, ThreatStatus } from '../models/unified-threat'
 
-export type ThreatSourceType = 'social' | 'app_store'
+export type ThreatSourceType = 'social' | 'app_store' | 'website'
 
 export interface ThreatSourceAdapter {
   normalize(threat: any): UnifiedThreat
@@ -13,6 +13,7 @@ export interface ThreatSourceAdapter {
 export interface ThreatRepository {
   ingestSocial(threats: any[]): Promise<UnifiedThreat[]>
   ingestAppStore(threats: any[]): Promise<UnifiedThreat[]>
+  ingestWebsite(threats: any[]): Promise<UnifiedThreat[]>
   getAll(): Promise<UnifiedThreat[]>
   getById(id: string): Promise<UnifiedThreat | undefined>
   getBySourceType(sourceType: ThreatSourceType): Promise<UnifiedThreat[]>

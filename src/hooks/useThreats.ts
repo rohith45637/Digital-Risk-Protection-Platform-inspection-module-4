@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { UnifiedThreat, ThreatStatus, ThreatRiskLevel, ThreatSourceType } from '../models/unified-threat'
 import { threatRepository } from '../core/repository'
+import { integrationService, SourceHealth } from '../services/integration.service'
+import { BACKEND_CONFIG } from '../services/backend.config'
 
 export interface FilterState {
   source_type?: ThreatSourceType
@@ -13,15 +15,29 @@ export const useThreats = () => {
   const [threats, setThreats] = useState<UnifiedThreat[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [sourceHealth, setSourceHealth] = useState<SourceHealth[]>([])
+  const [lastSync, setLastSync] = useState<Date | null>(null)
 
   const loadThreats = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
+      const result = await integrationService.syncAll()
+      setSourceHealth([
+        { name: 'Brand Protection', available: result.brandAvailable, url: BACKEND_CONFIG.api },
+        { name: 'Social Monitoring', available: result.socialAvailable, url: BACKEND_CONFIG.api },
+        { name: 'App Protection', available: result.appStoreAvailable, url: BACKEND_CONFIG.api },
+      ])
       const data = await threatRepository.getAll()
       setThreats(data)
+      setLastSync(new Date())
+      if (result.errors.length > 0) {
+        console.warn('Sync errors:', result.errors)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load threats')
+      const data = await threatRepository.getAll()
+      setThreats(data)
     } finally {
       setLoading(false)
     }
@@ -79,5 +95,7 @@ export const useThreats = () => {
     refresh: loadThreats,
     updateStatus,
     filteredThreats,
+    sourceHealth,
+    lastSync,
   }
 }
